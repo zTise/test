@@ -1,29 +1,192 @@
 <!DOCTYPE html>
-<html lang="en-EN">
+<html lang="pt-BR">
+
 <head>
-  <meta charset="UTF-8">
-  <title>Test</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Main</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-  <header>
-    <img src="images/logo.png" alt="site logo">
-    <h1>This was generated automatically. It is still a work in progress</h1>
-  </header>
-  <nav>
-    <a href="index.html">Nav</a> |
-    <a href="about.html">About</a>
-  </nav>
-  <main>
-    <p>Using this as an example. Everything is subject to change</p>
-    <ul>
-      <li><a href="https://x.com/tisewasu">Twitter</a></li>
-      <li><a href="https://www.instagram.com/aka.tise">Instagram</a></li>
-      <li><a href="https://www.twitch.tv/tisewasu">Twitch</a></li>
-    </ul>
-  </main>
-  <footer>
-    <p>Check this page once its done, go away.</p>
-  </footer>
+
+    <button id="toggle-btn" aria-label="Abrir menu" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <div id="overlay"></div>
+
+    <nav class="sidebar" id="sidebar">
+        <ul>
+            <li><a href="index.html">» Main</a></li>
+            <li><a href="links.html">» Links</a></li>
+            <li><a href="test.html">» Etc</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+
+        <header>
+            <h1>WIP</h1>
+            <p class="subtitle">PERSONAL WEBSITE / PORTFOLIO</p>
+            
+            <nav class="top-nav">
+                <a href="index.html" class="active">[ main ]</a>
+                <a href="links.html">[ links ]</a>
+                <a href="test.html">[ etc ]</a>
+            </nav>
+        </header>
+
+        <main class="content-layout">
+            <div class="homepage box">
+
+                <div class="box-header">
+                    <span>index.html — beep boop</span>
+                    <div class="win-controls">
+                        <button type="button" class="win-btn btn-min" title="Minimizar">_</button>
+                        <span class="win-btn win-disabled">×</span>
+                    </div>
+                </div>
+
+                <section class="welcome-body">
+                    <div class="welcome-text">
+                        <h2>LET YOUR DREAMS TAKE FLIGHT</h2>
+
+                        <p>
+                            Hello! Welcome to my dumpsite.
+                            Feel free to look around and explore
+                            whatever catches your attention.
+                        </p>
+
+                        <div class="status-strip">
+                            <span><strong>STATUS:</strong> i need a coffee</span>
+                            <span><strong>ART:</strong> commissions closed</span>
+                        </div>
+
+                        <p class="small-note">
+                            - This website is currently a work in progress.
+                            <div class="stamps-row">
+                                <img src="images/nikostamp.png"> 
+                                <img src="images/malfestiostamp.png"> 
+                            </div>
+                        </p>
+                    </div>
+
+                    <div class="pagedoll-area">
+                        <div class="pagedoll-frame">
+                            <img src="images/pagedoll.png" alt="Pagedoll illustration">
+                        </div>
+
+                        <p class="pagedoll-caption">
+                            ← say hello!
+                        </p>
+
+                        <p class="pagedoll-credit">
+                            art by <a href="https://artfight.net/~MetaMonsters" target="_blank" rel="noopener noreferrer">MetaMonsters</a>
+                        </p>
+                    </div>
+                </section>
+
+                <section class="info-section">
+
+                    <div class="info-col about">
+                        <h3 class="sub-heading">ABOUT ME</h3>
+
+                        <p>
+                            Am a 20yo genderfluid thing which does not
+                            care a bit about pronouns, so feel free to
+                            refer to me as anything. I find it really
+                            hard to find new friends on the internet
+                            because I am socially awkward and introverted
+                            and may sound rude to some, when I don't
+                            really mean it. But I do enjoy spending time
+                            with someone I know.
+                        </p>
+                        <p class="about-second-p">
+                            I have a really inconsistent artstyle.
+                        </p>
+                    </div>
+
+                    <div class="info-col updates">
+                        <h3 class="sub-heading">UPDATES</h3>
+
+                        <ul>
+                            <li><span class="tag">[!]</span> Redid the layout</li>
+                            <li><span class="tag">[+]</span> Added art gallery</li>
+                            <li class="log-date">Last updated: 03/12/26</li>
+                        </ul>
+                    </div>
+
+                </section>
+
+            </div>
+
+            <!-- GALERIA DE ARTES -->
+            <aside class="box art-gallery">
+
+                <div class="box-header">
+                    <span>ARTWORK // RECENT</span>
+                    <div class="win-controls">
+                        <button type="button" class="win-btn btn-min" title="Minimizar">_</button>
+                        <span class="win-btn win-disabled">×</span>
+                    </div>
+                </div>
+
+                <div class="box-content">
+                    <!-- ARTE EM DESTAQUE -->
+                    <a class="featured-art"
+                    href="images/art-01.png"
+                    target="_blank"
+                    rel="noopener noreferrer">
+
+                        <div class="featured-art-image">
+                            <img src="images/art-01.png" alt="Featured artwork">
+                        </div>
+
+                        <div class="featured-art-info">
+                            <span class="featured-label">LATEST WORK</span>
+                            <span class="featured-date">30 NOV 2026</span>
+                        </div>
+
+                    </a>
+
+                    <!-- OUTRAS ARTES -->
+                    <div class="art-grid">
+                        <a class="art-card" href="images/art-02.png" target="_blank" rel="noopener noreferrer">
+                            <img src="images/art-02.png" alt="Artwork 2">
+                        </a>
+                        <a class="art-card" href="images/art-03.png" target="_blank" rel="noopener noreferrer">
+                            <img src="images/art-03.png" alt="Artwork 3">
+                        </a>
+                        <a class="art-card" href="images/art-04.png" target="_blank" rel="noopener noreferrer">
+                            <img src="images/art-04.png" alt="Artwork 4">
+                        </a>
+                        <a class="art-card" href="images/art-05.png" target="_blank" rel="noopener noreferrer">
+                            <img src="images/art-05.png" alt="Artwork 5">
+                        </a>
+                    </div>
+
+                    <p class="gallery-footer">
+                        Currently on Artblock (since August).
+                    </p>
+                </div>
+
+            </aside>
+
+        </main>
+
+        <footer>
+            <p>؛ ଓ Everything is subject to change. ゛ ⸝⸝.ᐟ⋆</p>
+        </footer>
+
+    </div>
+
+    <script src="script.js"></script>
+
 </body>
 </html>
