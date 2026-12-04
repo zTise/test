@@ -1,5 +1,5 @@
 // ========================================
-// MENU LATERAL (SIDEBAR)
+// SIDEBAR
 // ========================================
 
 const toggleBtn = document.getElementById('toggle-btn');
@@ -36,12 +36,11 @@ document.addEventListener('keydown', (e) => {
 
 
 // ========================================
-// JANELAS: MINIMIZAR, FOCO, ARRASTAR E DESVIAR
+// JANELAS
 // ========================================
 
 let topZIndex = 10;
 
-// Guarda o estado e a posicao de cada janela
 const windowStates = [];
 
 function rectsOverlap(a, b, margin = 12) {
@@ -53,7 +52,92 @@ function rectsOverlap(a, b, margin = 12) {
     );
 }
 
-// Move outras janelas para um espaco disponivel ao redor da janela ativa
+const FOXY_TRIGGER_ATTEMPTS = 5;
+const FOXY_REARM_MARGIN = 18; 
+let foxyFloorAttempts = 0;
+let foxyTriggered = false;
+let armedForNextFloorHit = true;
+
+function triggerFoxyJumpscare() {
+    if (foxyTriggered) return;
+    foxyTriggered = true;
+
+    const existing = document.getElementById('foxy-jumpscare');
+    if (existing) existing.remove();
+
+    const overlayEl = document.createElement('div');
+    overlayEl.id = 'foxy-jumpscare';
+    overlayEl.style.cssText = `
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.92);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 99999;
+        pointer-events: none;
+    `;
+
+    const img = document.createElement('img');
+    img.src = 'images/foxy.gif';
+    img.alt = 'Foxy jumpscare';
+    img.style.cssText = `
+        width: min(80vw, 640px);
+        max-height: 80vh;
+        object-fit: contain;
+        display: block;
+    `;
+
+    overlayEl.appendChild(img);
+    document.body.appendChild(overlayEl);
+
+    setTimeout(() => {
+        overlayEl.remove();
+    }, 500);
+}
+
+function registerFloorAttempt() {
+    if (foxyTriggered || !armedForNextFloorHit) return;
+    armedForNextFloorHit = false;
+    foxyFloorAttempts += 1;
+
+    if (foxyFloorAttempts >= FOXY_TRIGGER_ATTEMPTS) {
+        triggerFoxyJumpscare();
+    }
+}
+
+function clampWindowPosition(state, countFloorAttempt = false) {
+    const rect = state.box.getBoundingClientRect();
+    const margin = 56; // folga em relação às bordas da tela
+
+    // Limite horizontal
+    const minLeft = margin;
+    const maxLeft = Math.max(margin, window.innerWidth - rect.width - margin);
+    const clampedLeft = Math.min(Math.max(rect.left, minLeft), maxLeft);
+    state.x += clampedLeft - rect.left;
+
+    // Limite vertical
+    const minTop = margin;
+    const maxTop = Math.max(minTop, window.innerHeight - rect.height - margin);
+    let clampedTop = rect.top;
+
+    if (clampedTop > maxTop) {
+        clampedTop = maxTop;
+        if (countFloorAttempt) {
+            registerFloorAttempt();
+        }
+    } else {
+        if (countFloorAttempt && clampedTop < maxTop - FOXY_REARM_MARGIN) {
+            armedForNextFloorHit = true;
+        }
+        if (clampedTop < minTop) {
+            clampedTop = minTop;
+        }
+    }
+
+    state.y += clampedTop - rect.top;
+}
+
 function pushOverlappingWindows(activeState) {
     if (window.innerWidth <= 700) return;
 
@@ -70,7 +154,6 @@ function pushOverlappingWindows(activeState) {
         const otherRect = otherBox.getBoundingClientRect();
         if (!rectsOverlap(activeRect, otherRect)) return;
 
-        // Salva a posicao antes de ser empurrada, caso voce queira restaurar depois
         if (otherState.savedBeforePush === null) {
             otherState.savedBeforePush = {
                 x: otherState.x,
@@ -79,19 +162,13 @@ function pushOverlappingWindows(activeState) {
         }
 
         const gap = 16;
-        // Candidatos de deslocamento (dx, dy) para tirar a janela de cima da ativa
         const candidates = [
-            // Para a direita
             { dx: (activeRect.right + gap) - otherRect.left, dy: 0 },
-            // Para baixo
             { dx: 0, dy: (activeRect.bottom + gap) - otherRect.top },
-            // Para a esquerda
             { dx: (activeRect.left - gap) - otherRect.right, dy: 0 },
-            // Para cima
             { dx: 0, dy: (activeRect.top - gap) - otherRect.bottom }
         ];
 
-        // Escolhe o movimento menor que ainda mantem a janela dentro da tela
         let bestMove = null;
         let bestDistance = Infinity;
 
@@ -101,10 +178,10 @@ function pushOverlappingWindows(activeState) {
             const nextTop = otherRect.top + dy;
             const nextBottom = otherRect.bottom + dy;
 
-            const fitsHorizontally = nextLeft >= 10 && nextRight <= vw - 10;
-            const fitsVertically = nextTop >= 10 && nextBottom <= vh - 10;
+            const fitsHorizontally = nextLeft >= 12 && nextRight <= vw - 12;
+            const fitsVertically = nextTop >= 12 && nextBottom <= vh - 12;
 
-            if (fitsHorizontally || fitsVertically) {
+            if (fitsHorizontally && fitsVertically) {
                 const dist = Math.hypot(dx, dy);
                 if (dist < bestDistance) {
                     bestDistance = dist;
@@ -113,7 +190,6 @@ function pushOverlappingWindows(activeState) {
             }
         });
 
-        // Se nenhum couber perfeitamente na viewport, usa o menor deslocamento possivel
         if (!bestMove) {
             candidates.forEach(({ dx, dy }) => {
                 const dist = Math.hypot(dx, dy);
@@ -129,6 +205,12 @@ function pushOverlappingWindows(activeState) {
             otherState.y += bestMove.dy;
             otherBox.style.transition = 'transform 0.2s ease';
             otherBox.style.transform = `translate(${otherState.x}px, ${otherState.y}px)`;
+
+            requestAnimationFrame(() => {
+                clampWindowPosition(otherState, false);
+                otherBox.style.transform = `translate(${otherState.x}px, ${otherState.y}px)`;
+            });
+
             setTimeout(() => {
                 otherBox.style.transition = '';
             }, 210);
@@ -136,7 +218,6 @@ function pushOverlappingWindows(activeState) {
     });
 }
 
-// Devolve janelas empurradas quando a janela ativa e minimizada ou movida para longe
 function releasePushedWindows(activeState) {
     const activeRect = activeState.box.getBoundingClientRect();
 
@@ -154,10 +235,10 @@ function releasePushedWindows(activeState) {
             otherState.x = otherState.savedBeforePush.x;
             otherState.y = otherState.savedBeforePush.y;
             otherState.savedBeforePush = null;
-            otherState.box.style.transition = 'transform 0.2s ease';
+            otherBox.style.transition = 'transform 0.2s ease';
             otherState.box.style.transform = `translate(${otherState.x}px, ${otherState.y}px)`;
             setTimeout(() => {
-                otherState.box.style.transition = '';
+                otherBox.style.transition = '';
             }, 210);
         }
     });
@@ -192,8 +273,10 @@ document.querySelectorAll('.box').forEach((box) => {
             minBtn.textContent = isMin ? '□' : '_';
             minBtn.title = isMin ? 'Expandir' : 'Minimizar';
 
-            // Espera o navegador atualizar o tamanho da caixa e ajusta as outras
             requestAnimationFrame(() => {
+                clampWindowPosition(state, false);
+                box.style.transform = `translate(${state.x}px, ${state.y}px)`;
+
                 if (isMin) {
                     releasePushedWindows(state);
                 } else {
@@ -212,15 +295,19 @@ document.querySelectorAll('.box').forEach((box) => {
         if (e.target.closest('.win-btn')) return;
 
         isDragging = true;
-        state.savedBeforePush = null; 
+        state.savedBeforePush = null;
         startX = e.clientX - state.x;
         startY = e.clientY - state.y;
     });
 
     window.addEventListener('mousemove', (e) => {
         if (!isDragging) return;
+
         state.x = e.clientX - startX;
         state.y = e.clientY - startY;
+        box.style.transform = `translate(${state.x}px, ${state.y}px)`;
+
+        clampWindowPosition(state, true);
         box.style.transform = `translate(${state.x}px, ${state.y}px)`;
     });
 
@@ -243,3 +330,23 @@ document.querySelectorAll('.box').forEach((box) => {
         });
     });
 });
+
+
+// ========================================
+// DESTACAR LINK
+// ========================================
+
+(function highlightActiveNav() {
+    const navLinks = document.querySelectorAll('.top-nav a');
+    if (!navLinks.length) return;
+
+    const cleanPath = window.location.pathname.replace(/\/+$/, '');
+    const lastSegment = cleanPath.split('/').pop();
+    const currentPage = lastSegment && lastSegment.includes('.') ? lastSegment : 'index.html';
+
+    navLinks.forEach((link) => {
+        const rawHref = (link.getAttribute('href') || '').split('?')[0].split('#')[0];
+        const linkPage = rawHref.split('/').pop() || 'index.html';
+        link.classList.toggle('active', linkPage === currentPage);
+    });
+})();
