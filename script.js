@@ -1,47 +1,56 @@
 // ========================================
-// SIDEBAR
+// MENU MOBILE
 // ========================================
 
 const toggleBtn = document.getElementById('toggle-btn');
 const sidebar = document.getElementById('sidebar');
 const overlay = document.getElementById('overlay');
 
-function toggleMenu() {
-    if (!sidebar || !overlay || !toggleBtn) return;
-    const isOpen = sidebar.classList.toggle('open');
-    overlay.classList.toggle('active', isOpen);
-    toggleBtn.setAttribute('aria-expanded', String(isOpen));
-}
-
 function closeMenu() {
-    if (!sidebar || !overlay || !toggleBtn) return;
-    sidebar.classList.remove('open');
-    overlay.classList.remove('active');
-    toggleBtn.setAttribute('aria-expanded', 'false');
+    sidebar?.classList.remove('open');
+    overlay?.classList.remove('active');
+    toggleBtn?.setAttribute('aria-expanded', 'false');
 }
 
-if (toggleBtn) {
-    toggleBtn.addEventListener('click', toggleMenu);
-}
+toggleBtn?.addEventListener('click', () => {
+    const isOpen = sidebar?.classList.toggle('open') ?? false;
+    overlay?.classList.toggle('active', isOpen);
+    toggleBtn.setAttribute('aria-expanded', String(isOpen));
+});
 
-if (overlay) {
-    overlay.addEventListener('click', closeMenu);
-}
+overlay?.addEventListener('click', closeMenu);
 
-document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-        closeMenu();
-    }
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeMenu();
+});
+
+const currentPage =
+    window.location.pathname.split('/').pop() || 'index.html';
+
+document.querySelectorAll('.top-nav a').forEach((link) => {
+    const linkPage = link.getAttribute('href')
+        ?.split('?')[0]
+        .split('#')[0]
+        .split('/')
+        .pop();
+
+    link.classList.toggle('active', linkPage === currentPage);
 });
 
 
 // ========================================
-// JANELAS
+// WINDOWS
 // ========================================
 
 let topZIndex = 10;
-
 const windowStates = [];
+
+const FOXY_TRIGGER_ATTEMPTS = 5;
+const FOXY_REARM_MARGIN = 18;
+
+let foxyFloorAttempts = 0;
+let foxyTriggered = false;
+let armedForNextFloorHit = true;
 
 function rectsOverlap(a, b, margin = 12) {
     return !(
@@ -52,194 +61,150 @@ function rectsOverlap(a, b, margin = 12) {
     );
 }
 
-const FOXY_TRIGGER_ATTEMPTS = 5;
-const FOXY_REARM_MARGIN = 18; 
-let foxyFloorAttempts = 0;
-let foxyTriggered = false;
-let armedForNextFloorHit = true;
-
 function triggerFoxyJumpscare() {
     if (foxyTriggered) return;
     foxyTriggered = true;
 
-    const existing = document.getElementById('foxy-jumpscare');
-    if (existing) existing.remove();
+    document.getElementById('foxy-jumpscare')?.remove();
 
-    const overlayEl = document.createElement('div');
-    overlayEl.id = 'foxy-jumpscare';
-    overlayEl.style.cssText = `
+    const scare = document.createElement('div');
+    scare.id = 'foxy-jumpscare';
+    scare.style.cssText = `
         position: fixed;
         inset: 0;
-        background: rgba(0, 0, 0, 0.92);
         display: flex;
         align-items: center;
         justify-content: center;
+        background: rgba(0, 0, 0, 0.92);
         z-index: 99999;
         pointer-events: none;
     `;
 
-    const img = document.createElement('img');
-    img.src = 'images/foxy.gif';
-    img.alt = 'Foxy jumpscare';
-    img.style.cssText = `
+    const image = document.createElement('img');
+    image.src = 'images/foxy.gif';
+    image.alt = 'Foxy jumpscare';
+    image.style.cssText = `
         width: min(80vw, 640px);
         max-height: 80vh;
         object-fit: contain;
-        display: block;
     `;
 
-    overlayEl.appendChild(img);
-    document.body.appendChild(overlayEl);
-
-    setTimeout(() => {
-        overlayEl.remove();
-    }, 500);
+    scare.appendChild(image);
+    document.body.appendChild(scare);
+    setTimeout(() => scare.remove(), 500);
 }
 
 function registerFloorAttempt() {
     if (foxyTriggered || !armedForNextFloorHit) return;
-    armedForNextFloorHit = false;
-    foxyFloorAttempts += 1;
 
-    if (foxyFloorAttempts >= FOXY_TRIGGER_ATTEMPTS) {
+    armedForNextFloorHit = false;
+
+    if (++foxyFloorAttempts >= FOXY_TRIGGER_ATTEMPTS) {
         triggerFoxyJumpscare();
     }
 }
 
 function clampWindowPosition(state, countFloorAttempt = false) {
     const rect = state.box.getBoundingClientRect();
-    const margin = 56; // folga em relação às bordas da tela
+    const margin = 56;
 
-    // Limite horizontal
-    const minLeft = margin;
-    const maxLeft = Math.max(margin, window.innerWidth - rect.width - margin);
-    const clampedLeft = Math.min(Math.max(rect.left, minLeft), maxLeft);
-    state.x += clampedLeft - rect.left;
+    const maxLeft = Math.max(margin, innerWidth - rect.width - margin);
+    const maxTop = Math.max(margin, innerHeight - rect.height - margin);
 
-    // Limite vertical
-    const minTop = margin;
-    const maxTop = Math.max(minTop, window.innerHeight - rect.height - margin);
-    let clampedTop = rect.top;
+    const left = Math.min(Math.max(rect.left, margin), maxLeft);
+    const top = Math.min(Math.max(rect.top, margin), maxTop);
 
-    if (clampedTop > maxTop) {
-        clampedTop = maxTop;
-        if (countFloorAttempt) {
-            registerFloorAttempt();
-        }
-    } else {
-        if (countFloorAttempt && clampedTop < maxTop - FOXY_REARM_MARGIN) {
-            armedForNextFloorHit = true;
-        }
-        if (clampedTop < minTop) {
-            clampedTop = minTop;
-        }
+    if (countFloorAttempt && rect.top >= maxTop) {
+        registerFloorAttempt();
+    } else if (countFloorAttempt && rect.top < maxTop - FOXY_REARM_MARGIN) {
+        armedForNextFloorHit = true;
     }
 
-    state.y += clampedTop - rect.top;
+    state.x += left - rect.left;
+    state.y += top - rect.top;
+}
+
+function moveWindow(state, animate = false) {
+    state.box.style.transition = animate ? 'transform 0.2s ease' : '';
+    state.box.style.transform = `translate(${state.x}px, ${state.y}px)`;
+
+    if (animate) {
+        setTimeout(() => {
+            state.box.style.transition = '';
+        }, 210);
+    }
 }
 
 function pushOverlappingWindows(activeState) {
-    if (window.innerWidth <= 700) return;
+    if (innerWidth <= 700) return;
 
-    const activeBox = activeState.box;
-    const activeRect = activeBox.getBoundingClientRect();
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
+    const activeRect = activeState.box.getBoundingClientRect();
 
-    windowStates.forEach((otherState) => {
-        if (otherState === activeState) return;
-        const otherBox = otherState.box;
-        if (otherBox.classList.contains('closed')) return;
+    windowStates.forEach((state) => {
+        if (state === activeState || state.box.classList.contains('closed')) {
+            return;
+        }
 
-        const otherRect = otherBox.getBoundingClientRect();
-        if (!rectsOverlap(activeRect, otherRect)) return;
+        const rect = state.box.getBoundingClientRect();
+        if (!rectsOverlap(activeRect, rect)) return;
 
-        if (otherState.savedBeforePush === null) {
-            otherState.savedBeforePush = {
-                x: otherState.x,
-                y: otherState.y
-            };
+        if (state.savedBeforePush === null) {
+            state.savedBeforePush = { x: state.x, y: state.y };
         }
 
         const gap = 16;
-        const candidates = [
-            { dx: (activeRect.right + gap) - otherRect.left, dy: 0 },
-            { dx: 0, dy: (activeRect.bottom + gap) - otherRect.top },
-            { dx: (activeRect.left - gap) - otherRect.right, dy: 0 },
-            { dx: 0, dy: (activeRect.top - gap) - otherRect.bottom }
+        const moves = [
+            { x: activeRect.right + gap - rect.left, y: 0 },
+            { x: 0, y: activeRect.bottom + gap - rect.top },
+            { x: activeRect.left - gap - rect.right, y: 0 },
+            { x: 0, y: activeRect.top - gap - rect.bottom }
         ];
 
-        let bestMove = null;
-        let bestDistance = Infinity;
+        const fits = ({ x, y }) =>
+            rect.left + x >= 12 &&
+            rect.right + x <= innerWidth - 12 &&
+            rect.top + y >= 12 &&
+            rect.bottom + y <= innerHeight - 12;
 
-        candidates.forEach(({ dx, dy }) => {
-            const nextLeft = otherRect.left + dx;
-            const nextRight = otherRect.right + dx;
-            const nextTop = otherRect.top + dy;
-            const nextBottom = otherRect.bottom + dy;
+        const candidates = moves.filter(fits);
+        const options = candidates.length ? candidates : moves;
 
-            const fitsHorizontally = nextLeft >= 12 && nextRight <= vw - 12;
-            const fitsVertically = nextTop >= 12 && nextBottom <= vh - 12;
+        const bestMove = options.reduce((best, move) =>
+            Math.hypot(move.x, move.y) < Math.hypot(best.x, best.y)
+                ? move
+                : best
+        );
 
-            if (fitsHorizontally && fitsVertically) {
-                const dist = Math.hypot(dx, dy);
-                if (dist < bestDistance) {
-                    bestDistance = dist;
-                    bestMove = { dx, dy };
-                }
-            }
-        });
+        state.x += bestMove.x;
+        state.y += bestMove.y;
 
-        if (!bestMove) {
-            candidates.forEach(({ dx, dy }) => {
-                const dist = Math.hypot(dx, dy);
-                if (dist < bestDistance) {
-                    bestDistance = dist;
-                    bestMove = { dx, dy };
-                }
-            });
-        }
-
-        if (bestMove) {
-            otherState.x += bestMove.dx;
-            otherState.y += bestMove.dy;
-            otherBox.style.transition = 'transform 0.2s ease';
-            otherBox.style.transform = `translate(${otherState.x}px, ${otherState.y}px)`;
-
-            requestAnimationFrame(() => {
-                clampWindowPosition(otherState, false);
-                otherBox.style.transform = `translate(${otherState.x}px, ${otherState.y}px)`;
-            });
-
-            setTimeout(() => {
-                otherBox.style.transition = '';
-            }, 210);
-        }
+        clampWindowPosition(state);
+        moveWindow(state, true);
     });
 }
 
 function releasePushedWindows(activeState) {
     const activeRect = activeState.box.getBoundingClientRect();
 
-    windowStates.forEach((otherState) => {
-        if (otherState === activeState || !otherState.savedBeforePush) return;
+    windowStates.forEach((state) => {
+        if (state === activeState || !state.savedBeforePush) return;
+
+        const currentRect = state.box.getBoundingClientRect();
+        const deltaX = state.savedBeforePush.x - state.x;
+        const deltaY = state.savedBeforePush.y - state.y;
 
         const restoredRect = {
-            left: otherState.box.getBoundingClientRect().left + (otherState.savedBeforePush.x - otherState.x),
-            right: otherState.box.getBoundingClientRect().right + (otherState.savedBeforePush.x - otherState.x),
-            top: otherState.box.getBoundingClientRect().top + (otherState.savedBeforePush.y - otherState.y),
-            bottom: otherState.box.getBoundingClientRect().bottom + (otherState.savedBeforePush.y - otherState.y)
+            left: currentRect.left + deltaX,
+            right: currentRect.right + deltaX,
+            top: currentRect.top + deltaY,
+            bottom: currentRect.bottom + deltaY
         };
 
         if (!rectsOverlap(activeRect, restoredRect)) {
-            otherState.x = otherState.savedBeforePush.x;
-            otherState.y = otherState.savedBeforePush.y;
-            otherState.savedBeforePush = null;
-            otherBox.style.transition = 'transform 0.2s ease';
-            otherState.box.style.transform = `translate(${otherState.x}px, ${otherState.y}px)`;
-            setTimeout(() => {
-                otherBox.style.transition = '';
-            }, 210);
+            state.x = state.savedBeforePush.x;
+            state.y = state.savedBeforePush.y;
+            state.savedBeforePush = null;
+            moveWindow(state, true);
         }
     });
 }
@@ -250,103 +215,245 @@ document.querySelectorAll('.box').forEach((box) => {
 
     if (!header) return;
 
+    const isClock = box.classList.contains('clock-widget');
+
     const state = {
         box,
         x: 0,
         y: 0,
         savedBeforePush: null
     };
+
     windowStates.push(state);
 
-    // Traz a janela clicada para frente
     box.addEventListener('mousedown', () => {
-        topZIndex++;
-        box.style.position = 'relative';
-        box.style.zIndex = topZIndex;
+        box.style.zIndex = ++topZIndex;
     });
 
-    if (minBtn) {
-        minBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            box.classList.toggle('minimized');
-            const isMin = box.classList.contains('minimized');
-            minBtn.textContent = isMin ? '□' : '_';
-            minBtn.title = isMin ? 'Expandir' : 'Minimizar';
+    minBtn?.addEventListener('click', (event) => {
+        event.stopPropagation();
 
-            requestAnimationFrame(() => {
-                clampWindowPosition(state, false);
-                box.style.transform = `translate(${state.x}px, ${state.y}px)`;
+        box.classList.toggle('minimized');
 
-                if (isMin) {
-                    releasePushedWindows(state);
-                } else {
-                    pushOverlappingWindows(state);
-                }
-            });
+        const minimized = box.classList.contains('minimized');
+        minBtn.textContent = minimized ? '□' : '_';
+        minBtn.title = minimized ? 'Expandir' : 'Minimizar';
+
+        requestAnimationFrame(() => {
+            clampWindowPosition(state);
+            moveWindow(state);
+
+            if (minimized) {
+                releasePushedWindows(state);
+            } else {
+                pushOverlappingWindows(state);
+            }
         });
-    }
+    });
 
-    let isDragging = false;
+    let dragging = false;
     let startX = 0;
     let startY = 0;
+    let dragOriginX = 0;
+    let dragOriginY = 0;
 
-    header.addEventListener('mousedown', (e) => {
-        if (window.innerWidth <= 700) return;
-        if (e.target.closest('.win-btn')) return;
+    header.addEventListener('mousedown', (event) => {
+        if (innerWidth <= 700 || event.target.closest('.win-btn')) return;
 
-        isDragging = true;
+        dragging = true;
         state.savedBeforePush = null;
-        startX = e.clientX - state.x;
-        startY = e.clientY - state.y;
+
+        startX = event.clientX;
+        startY = event.clientY;
+        dragOriginX = state.x;
+        dragOriginY = state.y;
     });
 
-    window.addEventListener('mousemove', (e) => {
-        if (!isDragging) return;
+    window.addEventListener('mousemove', (event) => {
+        if (!dragging) return;
 
-        state.x = e.clientX - startX;
-        state.y = e.clientY - startY;
-        box.style.transform = `translate(${state.x}px, ${state.y}px)`;
+        state.x = dragOriginX + event.clientX - startX;
+        state.y = dragOriginY + event.clientY - startY;
 
+        moveWindow(state);
         clampWindowPosition(state, true);
-        box.style.transform = `translate(${state.x}px, ${state.y}px)`;
+        moveWindow(state);
     });
 
     window.addEventListener('mouseup', () => {
-        if (!isDragging) return;
-        isDragging = false;
+        if (!dragging) return;
+
+        dragging = false;
+
         pushOverlappingWindows(state);
         releasePushedWindows(state);
     });
 
-    // Duplo clique na barra devolve a janela ao lugar original
-    header.addEventListener('dblclick', (e) => {
-        if (e.target.closest('.win-btn')) return;
+    header.addEventListener('dblclick', (event) => {
+        if (event.target.closest('.win-btn')) return;
+
         state.x = 0;
         state.y = 0;
         state.savedBeforePush = null;
-        box.style.transform = 'translate(0px, 0px)';
+
+        moveWindow(state);
+
         requestAnimationFrame(() => {
             releasePushedWindows(state);
         });
     });
+
+    if (isClock) {
+        moveWindow(state);
+    }
 });
 
-
-// ========================================
-// DESTACAR LINK
-// ========================================
-
-(function highlightActiveNav() {
-    const navLinks = document.querySelectorAll('.top-nav a');
-    if (!navLinks.length) return;
-
-    const cleanPath = window.location.pathname.replace(/\/+$/, '');
-    const lastSegment = cleanPath.split('/').pop();
-    const currentPage = lastSegment && lastSegment.includes('.') ? lastSegment : 'index.html';
-
-    navLinks.forEach((link) => {
-        const rawHref = (link.getAttribute('href') || '').split('?')[0].split('#')[0];
-        const linkPage = rawHref.split('/').pop() || 'index.html';
-        link.classList.toggle('active', linkPage === currentPage);
+window.addEventListener('resize', () => {
+    windowStates.forEach((state) => {
+        clampWindowPosition(state);
+        moveWindow(state);
     });
-})();
+});
+
+const ART_GALLERY_API =
+    'https://script.google.com/macros/s/AKfycbwp5e3N3DH-qGsmugTg8xASvsZyL-ElHQUHVtBhU5DNObIOpqb-lMe3vOuwuF_OAiPUvQ/exec';
+
+const ART_MONTHS = [
+    'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
+    'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'
+];
+
+function formatArtDate(art) {
+    return `${String(art.dia).padStart(2, '0')} ${ART_MONTHS[art.mes - 1]} ${art.ano}`;
+}
+
+function updateArtGallery(artworks) {
+    const featured = document.querySelector('.featured-art');
+    const featuredImage = document.querySelector('.featured-art-image img');
+    const loading = document.querySelector('.featured-loading');
+    const date = document.querySelector('.featured-date');
+    const grid = document.querySelector('.art-grid');
+
+    if (!featured || !featuredImage || !date || !grid) return;
+
+    if (!Array.isArray(artworks) || artworks.length === 0) {
+        if (loading) loading.textContent = 'No images found.';
+        date.textContent = 'Indisponible';
+        featured.setAttribute('aria-busy', 'false');
+        return;
+    }
+
+    const latest = artworks[0];
+
+    featured.href = latest.url;
+    featuredImage.alt = latest.nome;
+    date.textContent = formatArtDate(latest);
+
+    featuredImage.onload = () => {
+        featuredImage.style.display = 'block';
+        if (loading) loading.style.display = 'none';
+        featured.setAttribute('aria-busy', 'false');
+    };
+
+    featuredImage.onerror = () => {
+        featuredImage.style.display = 'none';
+        if (loading) {
+            loading.textContent = 'Error finding images.';
+            loading.style.display = 'block';
+        }
+        featured.setAttribute('aria-busy', 'false');
+    };
+
+    featuredImage.style.display = 'none';
+    if (loading) {
+        loading.textContent = 'Loading...';
+        loading.style.display = 'block';
+    }
+
+    featuredImage.src = latest.url;
+
+    grid.replaceChildren();
+
+    artworks.slice(1, 5).forEach((art) => {
+        const link = document.createElement('a');
+        link.className = 'art-card';
+        link.href = art.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+
+        const image = document.createElement('img');
+        image.src = art.url;
+        image.alt = `${art.nome} — ${formatArtDate(art)}`;
+        image.loading = 'lazy';
+
+        link.appendChild(image);
+        grid.appendChild(link);
+    });
+}
+
+window.handleArtGalleryData = updateArtGallery;
+
+if (document.querySelector('.art-gallery')) {
+    const script = document.createElement('script');
+    script.src = `${ART_GALLERY_API}?callback=handleArtGalleryData&_=${Date.now()}`;
+    script.onerror = () => {
+        const loading = document.querySelector('.featured-loading');
+        if (loading) loading.textContent = 'Unnable to load Gallery.';
+        console.error('Unnable to load Google Drive.');
+    };
+
+    document.head.appendChild(script);
+}
+
+const clockTime = document.querySelector('.clock-time');
+const clockDate = document.querySelector('.clock-date');
+
+function updateClock() {
+    if (!clockTime || !clockDate) return;
+
+    const now = new Date();
+    const timezone = 'America/Sao_Paulo';
+
+    clockTime.textContent = new Intl.DateTimeFormat('en-US', {
+        timeZone: timezone,
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hourCycle: 'h23'
+    }).format(now);
+
+    clockDate.textContent = new Intl.DateTimeFormat('en-US', {
+        timeZone: timezone,
+        weekday: 'long',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+    }).format(now).toUpperCase();
+}
+
+updateClock();
+
+if (clockTime && clockDate) {
+    setInterval(updateClock, 1000);
+}
+
+if (clockWidget) {
+    const clockState = windowStates.find(
+        (state) => state.box === clockWidget
+    );
+
+    if (clockState) {
+        function resetClockPosition() {
+            clockState.x = 0;
+            clockState.y = 0;
+            clockState.savedBeforePush = null;
+            clockWidget.style.transform = 'none';
+        }
+
+        resetClockPosition();
+
+        window.addEventListener('resize', () => {
+            resetClockPosition();
+        });
+    }
+}

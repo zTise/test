@@ -1,7 +1,3 @@
-/* ========================================
-   GERAIS
-======================================== */
-
 * {
     margin: 0;
     padding: 0;
@@ -42,11 +38,6 @@ a {
     text-decoration: none;
 }
 
-
-/* ========================================
-   MOBILE HAMBURGUER
-======================================== */
-
 #toggle-btn {
     position: fixed;
     top: 18px;
@@ -77,11 +68,6 @@ a {
 
     background-color: var(--text-main);
 }
-
-
-/* ========================================
-   SIDEBAR MOBILE
-======================================== */
 
 .sidebar {
     position: fixed;
@@ -126,11 +112,6 @@ a {
     color: var(--accent);
 }
 
-
-/* ========================================
-   FUNDO
-======================================== */
-
 #overlay {
     position: fixed;
     inset: 0;
@@ -149,11 +130,6 @@ a {
     opacity: 1;
     visibility: visible;
 }
-
-
-/* ========================================
-   CONTAINER E HEADER
-======================================== */
 
 .container {
     min-height: 100vh;
@@ -263,11 +239,6 @@ header.site-header nav.top-nav a.active:visited {
   color: #ff4d4d;
 }
 
-
-/* ========================================
-   MODULES
-======================================== */
-
 .box {
     background: var(--bg-box);
     border: 1px solid var(--border-main);
@@ -360,11 +331,6 @@ header.site-header nav.top-nav a.active:visited {
     padding: 16px;
 }
 
-
-/* ========================================
-   LAYOUT PRINCIPAL
-======================================== */
-
 .content-layout {
     width: min(1150px, calc(100% - 40px));
     margin: 22px auto 0;
@@ -381,11 +347,6 @@ header.site-header nav.top-nav a.active:visited {
     min-width: 0;
     text-align: left;
 }
-
-
-/* ========================================
-   WELCOME
-======================================== */
 
 .welcome-body {
     display: flex;
@@ -478,11 +439,6 @@ header.site-header nav.top-nav a.active:visited {
     background: var(--border-light);
 }
 
-
-/* ========================================
-   PAGEDOLL
-======================================== */
-
 .pagedoll-area {
     width: 185px;
     flex-shrink: 0;
@@ -537,11 +493,6 @@ header.site-header nav.top-nav a.active:visited {
 .pagedoll-credit a:hover {
     color: var(--accent);
 }
-
-
-/* ========================================
-   ABOUT ME + UPDATES
-======================================== */
 
 .info-section {
     display: grid;
@@ -608,11 +559,6 @@ header.site-header nav.top-nav a.active:visited {
     font-size: 11px !important;
 }
 
-
-/* ========================================
-   GALERIA DE ARTES
-======================================== */
-
 .art-gallery {
     min-width: 0;
     text-align: left;
@@ -673,8 +619,6 @@ header.site-header nav.top-nav a.active:visited {
     font-size: 10px;
 }
 
-/* MINIATURAS */
-
 .art-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -719,11 +663,6 @@ header.site-header nav.top-nav a.active:visited {
     line-height: 1.5;
 }
 
-
-/* ========================================
-   FOOTER
-======================================== */
-
 .container > footer {
     width: 100%;
     margin-top: auto;
@@ -733,11 +672,6 @@ header.site-header nav.top-nav a.active:visited {
     color: #666;
     font-size: 11px;
 }
-
-
-/* ========================================
-   TABLETS E CELULARES
-======================================== */
 
 @media (max-width: 950px) {
     .content-layout {
@@ -780,5 +714,121 @@ header.site-header nav.top-nav a.active:visited {
     .pagedoll-placeholder {
         width: 170px;
         height: 185px;
+    }
+}
+
+.clock-widget {
+    position: fixed;
+    top: 118px;
+    right: 80px;
+    left: auto;
+    width: 172px;
+    z-index: 20;
+    text-align: left;
+}
+
+.clock-content {
+    padding: 12px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    background: #181818;
+    font-family: var(--font-mono);
+}
+
+.clock-time {
+    color: var(--accent);
+    font-size: 20px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    font-variant-numeric: tabular-nums;
+}
+
+.clock-date {
+    color: var(--text-main);
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.clock-zone {
+    color: var(--text-muted);
+    font-size: 9px;
+    letter-spacing: 0.5px;
+    border-top: 1px dashed var(--border-main);
+    padding-top: 7px;
+}
+
+@media (max-width: 700px) {
+    .clock-widget {
+        position: relative;
+        top: auto;
+        left: auto;
+        width: min(100% - 24px, 290px);
+        margin: 18px auto;
+        transform: none !important;
+    }
+}
+
+.terminal-widget {
+    position: fixed;
+    top: 300px;
+    right: 80px;
+    left: auto;
+    width: 260px;
+    z-index: 20;
+    color: #63ff72;
+    font-family: 'Press Start 2P', monospace;
+    text-align: left;
+}
+
+.terminal-widget .box-header {
+    font-family: var(--font-mono);
+    text-align: left;
+}
+
+.terminal-content {
+    background: #050b05;
+    padding: 14px 12px;
+    height: 190px;
+    box-sizing: border-box;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    font-size: 8px;
+    line-height: 1.9;
+    text-align: left;
+    text-shadow: 0 0 5px rgba(80, 255, 100, 0.35);
+}
+
+.terminal-label {
+    flex: 0 0 auto;
+}
+
+.terminal-output {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: 5px;
+    overflow-wrap: anywhere;
+}
+
+.terminal-prompt {
+    flex: 0 0 auto;
+    margin-top: 8px;
+    color: #b5ffbb;
+    white-space: nowrap;
+}
+
+.terminal-cursor {
+    animation: terminal-blink 1s steps(2, start) infinite;
+}
+
+@keyframes terminal-blink {
+    to {
+        visibility: hidden;
     }
 }

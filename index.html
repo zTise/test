@@ -7,7 +7,8 @@
     <title>Main</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Press+Start+2P&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -32,7 +33,7 @@
     <div class="container">
 
         <header>
-            <h1>WIP</h1>
+            <h1>MAIN</h1>
             <p class="subtitle">PERSONAL WEBSITE / PORTFOLIO</p>
             
             <nav class="top-nav">
@@ -68,13 +69,12 @@
                             <span><strong>ART:</strong> commissions closed</span>
                         </div>
 
-                        <p class="small-note">
-                            - This website is currently a work in progress.
-                            <div class="stamps-row">
-                                <img src="images/nikostamp.png"> 
-                                <img src="images/malfestiostamp.png"> 
-                            </div>
-                        </p>
+                        <div class="stamps-row">
+                            <img src="images/nikostamp.png"> 
+                            <img src="images/rwstamp.png"> 
+                            <img src="images/aliciastamp.png">
+                            <img src="images/transformicestamp.png"> 
+                        </div>
                     </div>
 
                     <div class="pagedoll-area">
@@ -116,9 +116,9 @@
                         <h3 class="sub-heading">UPDATES</h3>
 
                         <ul>
+                            <li><span class="tag">[+]</span> Additional widgets.</li>
+                            <li><span class="tag">[+]</span> Automatic art retrieval.</li>
                             <li><span class="tag">[+]</span> Don't go down.</li>
-                            <li><span class="tag">[!]</span> Redid the layout</li>
-                            <li><span class="tag">[+]</span> Added art gallery</li>
                             <li class="log-date">Last updated: 04/12/26</li>
                         </ul>
                     </div>
@@ -127,7 +127,6 @@
 
             </div>
 
-            <!-- GALERIA DE ARTES -->
             <aside class="box art-gallery">
 
                 <div class="box-header">
@@ -139,47 +138,71 @@
                 </div>
 
                 <div class="box-content">
-                    <!-- ARTE EM DESTAQUE -->
                     <a class="featured-art"
-                    href="images/art-01.png"
+                    href="#"
                     target="_blank"
-                    rel="noopener noreferrer">
+                    rel="noopener noreferrer"
+                    aria-busy="true">
 
                         <div class="featured-art-image">
-                            <img src="images/art-01.png" alt="Featured artwork">
+                            <span class="featured-loading">Loading...</span>
+                            <img alt="Featured artwork" style="display: none;">
                         </div>
 
                         <div class="featured-art-info">
                             <span class="featured-label">LATEST WORK</span>
-                            <span class="featured-date">30 NOV 2026</span>
+                            <span class="featured-date">Loading...</span>
                         </div>
-
                     </a>
 
-                    <!-- OUTRAS ARTES -->
-                    <div class="art-grid">
-                        <a class="art-card" href="images/art-02.png" target="_blank" rel="noopener noreferrer">
-                            <img src="images/art-02.png" alt="Artwork 2">
-                        </a>
-                        <a class="art-card" href="images/art-03.png" target="_blank" rel="noopener noreferrer">
-                            <img src="images/art-03.png" alt="Artwork 3">
-                        </a>
-                        <a class="art-card" href="images/art-04.png" target="_blank" rel="noopener noreferrer">
-                            <img src="images/art-04.png" alt="Artwork 4">
-                        </a>
-                        <a class="art-card" href="images/art-05.png" target="_blank" rel="noopener noreferrer">
-                            <img src="images/art-05.png" alt="Artwork 5">
-                        </a>
-                    </div>
+                    <!-- OTHER ART -->
+                    <div class="art-grid"></div>
 
                     <p class="gallery-footer">
                         Currently on Artblock (since August).
                     </p>
+
                 </div>
 
             </aside>
 
         </main>
+
+        <aside class="box clock-widget" aria-label="Data e hora local">
+            <div class="box-header">
+                <span>LOCAL TIME</span>
+                <div class="win-controls">
+                    <button type="button" class="win-btn btn-min" title="Minimizar">_</button>
+                    <span class="win-btn win-disabled">×</span>
+                </div>
+            </div>
+
+            <div class="clock-content">
+                <time class="clock-time">00:00:00</time>
+                <time class="clock-date">Loading date and time...</time>
+                <span class="clock-zone">SÃO PAULO, BRASIL</span>
+            </div>
+        </aside>
+
+        <aside class="box terminal-widget" aria-label="Terminal do sistema">
+            <div class="box-header">
+                <span>SYS_TERMINAL.EXE</span>
+                <div class="win-controls">
+                    <button type="button" class="win-btn btn-min" title="Minimizar">_</button>
+                    <span class="win-btn win-disabled">×</span>
+                </div>
+            </div>
+
+            <div class="terminal-content">
+                <div class="terminal-label">SYSTEM LOG // v.04</div>
+                <div class="terminal-output" aria-live="polite">
+                    <div>C:\SYSTEM\INIT&gt; loading...</div>
+                    <div>memory check ........ OK</div>
+                    <div>system status: ONLINE</div>
+                </div>
+                <div class="terminal-prompt">C:\SYSTEM\&gt; <span class="terminal-cursor">_</span></div>
+            </div>
+        </aside>
 
         <footer>
             <p>؛ ଓ Everything is subject to change. ゛ ⸝⸝.ᐟ⋆</p>
@@ -188,6 +211,83 @@
     </div>
 
     <script src="script.js"></script>
+
+    <script>
+        (function initTerminal() {
+            const terminalOutput = document.querySelector('.terminal-output');
+
+            if (!terminalOutput) {
+                console.error('Terminal: .terminal-output não encontrado.');
+                return;
+            }
+
+            const messages = [
+                'most horses have never been inside a burger king.',
+                'today is gonna be the day that today is gonna be the day.',
+                'number 1 victory royale.',
+                'you WON.',
+                'you LOSE.',
+                'whats up, kid.',
+                'if no one got me I know you got me.',
+                'trans rights are human rights.',
+                'you matter.',
+                'pray for the kids that grew up on animatics.',
+                'technoblade never dies.',
+                'is your password 123456?',
+                'shoutout to that guy.',
+                'IS THAT A SUPRA?!',
+                'that will be 200$',
+                ':D',
+                'Rathalos is the Pikachu of Monster Hunter.',
+                'DECO27 - GHOST RULE [N a s y as Extra]',
+                '4pc Eagle in this economy?',
+                'Pong! 0ms.',
+                'Pong! 9999ms.',
+                'yea id like to solve the puzzle.',
+                'rent is overdue.',
+                'listerning ears activated.',
+                'gotcha, activated your manual respiration mode.',
+                'Downloading... ET: 8y 23h.',
+                'sleep? pfft.',
+                'UwU',
+                'OwO',
+                'peek-a-boo!',
+                'behind you!',
+                'good puppy.',
+                'good kitty.',
+                'good bunny.',
+                'You just caught a ST. Peter.',
+                'You just caught a Rainbow Trout.',
+                'You just caught a Pike.',
+                'You just caught a Can of Soda.',
+                'got some fox on the code, be careful.',
+                'it got angry.',
+                'dont slam the window at the bottom!',
+                'double-click to return a window to its position'
+            ];
+
+            function showRandomMessage() {
+                const line = document.createElement('div');
+                const message = messages[
+                    Math.floor(Math.random() * messages.length)
+                ];
+
+                line.textContent = '> ' + message;
+                line.style.flexShrink = '0';
+                terminalOutput.appendChild(line);
+
+                while (
+                    terminalOutput.scrollHeight > terminalOutput.clientHeight &&
+                    terminalOutput.children.length > 1
+                ) {
+                    terminalOutput.firstElementChild.remove();
+                }
+            }
+
+            showRandomMessage();
+            setInterval(showRandomMessage, 16000);
+        })();
+    </script>
 
 </body>
 </html>
