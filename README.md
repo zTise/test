@@ -6,5 +6,5 @@ Only the main page has an actual ''site-look''. Others are currently being made.
 
 Code is acessible for anyone who wants to look, edit or adapt to anything. I'm not INCREDIBLE at coding, so there might be errors and be prone to bugs.
 
-Thsi repository was created on: Sep 23, 2025
-Last update was made on: Dec 03, 2026
+This repository was created on: Sep 23, 2025
+Last update was made on: Dec 06, 2026

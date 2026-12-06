@@ -52,13 +52,16 @@ let foxyFloorAttempts = 0;
 let foxyTriggered = false;
 let armedForNextFloorHit = true;
 
-function rectsOverlap(a, b, margin = 12) {
-    return !(
-        a.right + margin < b.left ||
-        a.left - margin > b.right ||
-        a.bottom + margin < b.top ||
-        a.top - margin > b.bottom
-    );
+function getInitialAngleDeg(element) {
+    const transform = getComputedStyle(element).transform;
+    if (!transform || transform === 'none') return 0;
+
+    const match = transform.match(/matrix\(([^)]+)\)/);
+    if (!match) return 0;
+
+    const values = match[1].split(',').map(Number);
+    const angleRad = Math.atan2(values[1], values[0]);
+    return Number((angleRad * (180 / Math.PI)).toFixed(2));
 }
 
 function triggerFoxyJumpscare() {
@@ -125,88 +128,15 @@ function clampWindowPosition(state, countFloorAttempt = false) {
 }
 
 function moveWindow(state, animate = false) {
+    const rotatePart = state.angle ? ` rotate(${state.angle}deg)` : '';
     state.box.style.transition = animate ? 'transform 0.2s ease' : '';
-    state.box.style.transform = `translate(${state.x}px, ${state.y}px)`;
+    state.box.style.transform = `translate(${state.x}px, ${state.y}px)${rotatePart}`;
 
     if (animate) {
         setTimeout(() => {
             state.box.style.transition = '';
         }, 210);
     }
-}
-
-function pushOverlappingWindows(activeState) {
-    if (innerWidth <= 700) return;
-
-    const activeRect = activeState.box.getBoundingClientRect();
-
-    windowStates.forEach((state) => {
-        if (state === activeState || state.box.classList.contains('closed')) {
-            return;
-        }
-
-        const rect = state.box.getBoundingClientRect();
-        if (!rectsOverlap(activeRect, rect)) return;
-
-        if (state.savedBeforePush === null) {
-            state.savedBeforePush = { x: state.x, y: state.y };
-        }
-
-        const gap = 16;
-        const moves = [
-            { x: activeRect.right + gap - rect.left, y: 0 },
-            { x: 0, y: activeRect.bottom + gap - rect.top },
-            { x: activeRect.left - gap - rect.right, y: 0 },
-            { x: 0, y: activeRect.top - gap - rect.bottom }
-        ];
-
-        const fits = ({ x, y }) =>
-            rect.left + x >= 12 &&
-            rect.right + x <= innerWidth - 12 &&
-            rect.top + y >= 12 &&
-            rect.bottom + y <= innerHeight - 12;
-
-        const candidates = moves.filter(fits);
-        const options = candidates.length ? candidates : moves;
-
-        const bestMove = options.reduce((best, move) =>
-            Math.hypot(move.x, move.y) < Math.hypot(best.x, best.y)
-                ? move
-                : best
-        );
-
-        state.x += bestMove.x;
-        state.y += bestMove.y;
-
-        clampWindowPosition(state);
-        moveWindow(state, true);
-    });
-}
-
-function releasePushedWindows(activeState) {
-    const activeRect = activeState.box.getBoundingClientRect();
-
-    windowStates.forEach((state) => {
-        if (state === activeState || !state.savedBeforePush) return;
-
-        const currentRect = state.box.getBoundingClientRect();
-        const deltaX = state.savedBeforePush.x - state.x;
-        const deltaY = state.savedBeforePush.y - state.y;
-
-        const restoredRect = {
-            left: currentRect.left + deltaX,
-            right: currentRect.right + deltaX,
-            top: currentRect.top + deltaY,
-            bottom: currentRect.bottom + deltaY
-        };
-
-        if (!rectsOverlap(activeRect, restoredRect)) {
-            state.x = state.savedBeforePush.x;
-            state.y = state.savedBeforePush.y;
-            state.savedBeforePush = null;
-            moveWindow(state, true);
-        }
-    });
 }
 
 document.querySelectorAll('.box').forEach((box) => {
@@ -221,7 +151,7 @@ document.querySelectorAll('.box').forEach((box) => {
         box,
         x: 0,
         y: 0,
-        savedBeforePush: null
+        angle: getInitialAngleDeg(box)
     };
 
     windowStates.push(state);
@@ -242,12 +172,6 @@ document.querySelectorAll('.box').forEach((box) => {
         requestAnimationFrame(() => {
             clampWindowPosition(state);
             moveWindow(state);
-
-            if (minimized) {
-                releasePushedWindows(state);
-            } else {
-                pushOverlappingWindows(state);
-            }
         });
     });
 
@@ -258,10 +182,9 @@ document.querySelectorAll('.box').forEach((box) => {
     let dragOriginY = 0;
 
     header.addEventListener('mousedown', (event) => {
-        if (innerWidth <= 700 || event.target.closest('.win-btn')) return;
+        if (innerWidth <= 950 || event.target.closest('.win-btn')) return;
 
         dragging = true;
-        state.savedBeforePush = null;
 
         startX = event.clientX;
         startY = event.clientY;
@@ -282,11 +205,7 @@ document.querySelectorAll('.box').forEach((box) => {
 
     window.addEventListener('mouseup', () => {
         if (!dragging) return;
-
         dragging = false;
-
-        pushOverlappingWindows(state);
-        releasePushedWindows(state);
     });
 
     header.addEventListener('dblclick', (event) => {
@@ -294,13 +213,8 @@ document.querySelectorAll('.box').forEach((box) => {
 
         state.x = 0;
         state.y = 0;
-        state.savedBeforePush = null;
 
         moveWindow(state);
-
-        requestAnimationFrame(() => {
-            releasePushedWindows(state);
-        });
     });
 
     if (isClock) {
@@ -405,6 +319,7 @@ if (document.querySelector('.art-gallery')) {
     document.head.appendChild(script);
 }
 
+const clockWidget = document.querySelector('.clock-widget');
 const clockTime = document.querySelector('.clock-time');
 const clockDate = document.querySelector('.clock-date');
 
@@ -446,8 +361,7 @@ if (clockWidget) {
         function resetClockPosition() {
             clockState.x = 0;
             clockState.y = 0;
-            clockState.savedBeforePush = null;
-            clockWidget.style.transform = 'none';
+            moveWindow(clockState);
         }
 
         resetClockPosition();

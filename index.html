@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Press+Start+2P&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
 
 <body>
@@ -34,98 +35,9 @@
         <header>
             <h1>MAIN</h1>
             <p class="subtitle">PERSONAL WEBSITE / PORTFOLIO</p>
-            
-            <nav class="top-nav">
-                <a href="index.html" class="active">[ main ]</a>
-                <a href="links.html">[ links ]</a>
-                <a href="test.html">[ etc ]</a>
-            </nav>
         </header>
 
         <main class="content-layout">
-            <div class="homepage box">
-
-                <div class="box-header">
-                    <span>index.html — beep boop</span>
-                    <div class="win-controls">
-                        <button type="button" class="win-btn btn-min" title="Minimizar">_</button>
-                        <span class="win-btn win-disabled">×</span>
-                    </div>
-                </div>
-
-                <section class="welcome-body">
-                    <div class="welcome-text">
-                        <h2>LET YOUR DREAMS TAKE FLIGHT</h2>
-
-                        <p>
-                            Hello! Welcome to my dumpsite.
-                            Feel free to look around and explore
-                            whatever catches your attention.
-                        </p>
-
-                        <div class="status-strip">
-                            <span><strong>STATUS:</strong> i need a coffee</span>
-                            <span><strong>ART:</strong> commissions closed</span>
-                        </div>
-
-                        <div class="stamps-row">
-                            <img src="images/nikostamp.png"> 
-                            <img src="images/rwstamp.png"> 
-                            <img src="images/aliciastamp.png">
-                            <img src="images/transformicestamp.png"> 
-                        </div>
-                    </div>
-
-                    <div class="pagedoll-area">
-                        <div class="pagedoll-frame">
-                            <img src="images/pagedoll.png" alt="Pagedoll illustration">
-                        </div>
-
-                        <p class="pagedoll-caption">
-                            ← say hello!
-                        </p>
-
-                        <p class="pagedoll-credit">
-                            art by <a href="https://artfight.net/~MetaMonsters" target="_blank" rel="noopener noreferrer">MetaMonsters</a>
-                        </p>
-                    </div>
-                </section>
-
-                <section class="info-section">
-
-                    <div class="info-col about">
-                        <h3 class="sub-heading">ABOUT ME</h3>
-
-                        <p>
-                            Am a 20yo genderfluid thing which does not
-                            care a bit about pronouns, so feel free to
-                            refer to me as anything. I find it really
-                            hard to find new friends on the internet
-                            because I am socially awkward and introverted
-                            and may sound rude to some, when I don't
-                            really mean it. But I do enjoy spending time
-                            with someone I know.
-                        </p>
-                        <p class="about-second-p">
-                            I have a really inconsistent artstyle.
-                        </p>
-                    </div>
-
-                    <div class="info-col updates">
-                        <h3 class="sub-heading">UPDATES</h3>
-
-                        <ul>
-                            <li><span class="tag">[+]</span> Additional widgets.</li>
-                            <li><span class="tag">[+]</span> Automatic art retrieval.</li>
-                            <li><span class="tag">[+]</span> Don't go down.</li>
-                            <li class="log-date">Last updated: 04/12/26</li>
-                        </ul>
-                    </div>
-
-                </section>
-
-            </div>
-
             <aside class="box art-gallery">
 
                 <div class="box-header">
@@ -164,8 +76,107 @@
                 </div>
 
             </aside>
-
         </main>
+
+        <aside class="box nav-widget" aria-label="Navegação">
+            <div class="box-header">
+                <span>NAV.EXE</span>
+                <div class="win-controls">
+                    <button type="button" class="win-btn btn-min" title="Minimizar">_</button>
+                    <span class="win-btn win-disabled">×</span>
+                </div>
+            </div>
+
+            <nav class="top-nav">
+                <a href="index.html" class="active">[ main ]</a>
+                <a href="links.html">[ links ]</a>
+                <a href="test.html">[ etc ]</a>
+            </nav>
+        </aside>
+
+        <section class="homepage box" aria-label="Boas-vindas">
+            <div class="box-header">
+                <span>index.html — beep boop</span>
+                <div class="win-controls">
+                    <button type="button" class="win-btn btn-min" title="Minimizar">_</button>
+                    <span class="win-btn win-disabled">×</span>
+                </div>
+            </div>
+
+            <div class="welcome-body">
+                <div class="welcome-text">
+                    <h2>LET YOUR DREAMS TAKE FLIGHT</h2>
+
+                    <p>
+                        Hello! Welcome to my dumpsite.
+                        Feel free to look around and explore
+                        whatever catches your attention.
+                    </p>
+
+                    <div class="status-strip">
+                        <span><strong>STATUS:</strong> i need a coffee</span>
+                        <span><strong>ART:</strong> commissions closed</span>
+                    </div>
+
+                    <div class="stamps-row">
+                        <img src="images/nikostamp.png" alt="Niko stamp">
+                        <img src="images/rwstamp.png" alt="Rain World stamp">
+                        <img src="images/aliciastamp.png" alt="Alicia stamp">
+                        <img src="images/transformicestamp.png" alt="Transformice stamp">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <aside class="box pagedoll-widget" aria-label="Pagedoll">
+            <div class="box-header">
+                <span>PAGEDOLL.PNG</span>
+                <div class="win-controls">
+                    <button type="button" class="win-btn btn-min" title="Minimizar">_</button>
+                    <span class="win-btn win-disabled">×</span>
+                </div>
+            </div>
+
+            <div class="pagedoll-area">
+                <div class="pagedoll-frame">
+                    <img src="images/pagedoll.png" alt="Pagedoll illustration">
+                </div>
+
+                <p class="pagedoll-caption">
+                    ← say hello!
+                </p>
+
+                <p class="pagedoll-credit">
+                    art by <a href="https://x.com/artisekoi" target="_blank" rel="noopener noreferrer">Me!</a>
+                </p>
+            </div>
+        </aside>
+
+        <aside class="box about-widget" aria-label="Sobre mim">
+            <div class="box-header">
+                <span>ABOUT_ME.TXT</span>
+                <div class="win-controls">
+                    <button type="button" class="win-btn btn-min" title="Minimizar">_</button>
+                    <span class="win-btn win-disabled">×</span>
+                </div>
+            </div>
+
+            <div class="widget-body-text">
+                <p>
+                    Am a 20yo genderfluid thing which does not
+                    care a bit about pronouns, so feel free to
+                    refer to me as anything. I find it really
+                    hard to find new friends on the internet
+                    because I am socially awkward and introverted
+                    and may sound rude to some, when I don't
+                    really mean it. But I do enjoy spending time
+                    with someone I know.
+                </p>
+                <p class="about-second-p">
+                    I have a really inconsistent artstyle.
+                </p>
+            </div>
+        </aside>
 
         <aside class="box clock-widget" aria-label="Data e hora local">
             <div class="box-header">
@@ -203,8 +214,46 @@
             </div>
         </aside>
 
-        <footer>
-            <p>؛ ଓ Everything is subject to change. ゛ ⸝⸝.ᐟ⋆</p>
+        <aside class="box updates-widget" aria-label="Atualizações">
+            <div class="box-header">
+                <span>UPDATES.LOG</span>
+                <div class="win-controls">
+                    <button type="button" class="win-btn btn-min" title="Minimizar">_</button>
+                    <span class="win-btn win-disabled">×</span>
+                </div>
+            </div>
+
+            <div class="updates-content">
+                <ul>
+                    <li><span class="tag">[+]</span> Layout resizing</li>
+                    <li><span class="tag">[+]</span> Additional widgets.</li>
+                    <li><span class="tag">[+]</span> Automatic art retrieval.</li>
+                    <li class="log-date">Last updated: 06/12/26</li>
+                </ul>
+            </div>
+        </aside>
+
+        <footer class="win7-taskbar" aria-label="Barra de tarefas">
+            <div class="win7-start" aria-label="Iniciar">
+                <span class="win7-orb">
+                    <i class="fa-brands fa-windows" aria-hidden="true"></i>
+                </span>
+            </div>
+
+            <div class="win7-pinned" aria-hidden="true">
+                <span class="win7-app-icon is-active is-stacked">
+                    <i class="fa-solid fa-folder"></i>
+                </span>
+                <span class="win7-app-icon is-active">
+                    <i class="fa-solid fa-globe"></i>
+                </span>
+                <span class="win7-app-icon">
+                    <i class="fa-solid fa-play"></i>
+                </span>
+                <span class="win7-app-icon is-active">
+                    <i class="fa-solid fa-palette"></i>
+                </span>
+            </div>
         </footer>
 
     </div>
